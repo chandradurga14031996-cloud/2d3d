@@ -1,0 +1,9 @@
+PYNQ-Z2 deployment inventory
+- run_pynq_suite.py: board menu launcher
+- pynq_board/board_player.py: menu, HDMI/audio playback and processing loops
+- core/: lightweight real-time depth, stereo remapping, anaglyph and smoothing
+- neuro/: pure OpenCV/NumPy neuromorphic DVS/time-surface/LIF depth algorithm
+- settings.json: 3D strength, disparity and smoothing parameters
+- videos/sample.mp4: included test clip
+- PYNQ_BOARD_README.md: board setup, usage and limitations
+Excluded intentionally: PyTorch, TorchVision, Transformers, Hugging Face, PySide6, desktop GUI and unfinished custom FPGA overlay files.

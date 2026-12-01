@@ -1,0 +1,4 @@
+# Use the packages supplied by the PYNQ image.
+# No PyTorch, TorchVision, Transformers or Hugging Face.
+numpy
+opencv-python

@@ -1,0 +1,1 @@
+-debug "typical" "tb_neuro_3d_rtl" -s "sim_snap" 

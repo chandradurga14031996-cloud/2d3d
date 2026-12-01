@@ -1,0 +1,30 @@
+#-----------------------------------------------------------
+# xsim v2018.2 (64-bit)
+# SW Build 2258646 on Thu Jun 14 20:03:12 MDT 2018
+# IP Build 2256618 on Thu Jun 14 22:10:49 MDT 2018
+# Start of session at: Tue Dec  1 15:47:05 2026
+# Process ID: 26548
+# Current directory: D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/sim/work
+# Command line: xsim.exe -mode tcl -source {xsim.dir/sim_snap/xsim_script.tcl}
+# Log file: D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/sim/work/xsim.log
+# Journal file: D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/sim/work\xsim.jou
+#-----------------------------------------------------------
+source xsim.dir/sim_snap/xsim_script.tcl
+# xsim {sim_snap} -autoloadwcfg -runall
+Vivado Simulator 2018.2
+Time resolution is 1 ps
+run -all
+[TB] VERSION_ID = 0x4e330100
+[TB] Sending Frame 0 (Seed static background)...
+[TB] Sending Frame 1 (Identical static frame -> expect 0 spikes & 0 BRAM writes)...
+[TB] Frame 1 Stats: Pixels=3072, ON=0, OFF=0, Gated=3072, BRAM_Writes=0
+[TB] Sending Frame 2 (Bright moving object + random TREADY backpressure)...
+[TB] Frame 2 Stats: Pixels=3072, ON=256, OFF=0, SNN=256, Gated=2816 (91.7% gated), BRAM_Writes=256, StereoDiffPx=139
+[TB] Sending Frame 3 (Shifted box -> expect ON + OFF spikes)...
+[TB] Frame 3 Cumulative: ON=384, OFF=128, Total RX=12288, TLAST=4
+
+[PASS] ALL RTL NEUROMORPHIC VERIFICATION CHECKS PASSED!
+
+$finish called at time : 133195 ns : File "D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/sim/tb_neuro_3d_rtl.v" Line 314
+exit
+INFO: [Common 17-206] Exiting xsim at Tue Dec  1 15:47:09 2026...

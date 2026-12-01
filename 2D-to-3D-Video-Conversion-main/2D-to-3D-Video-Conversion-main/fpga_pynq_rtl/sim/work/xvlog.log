@@ -1,0 +1,10 @@
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/rtl/log_lut_rom.v" into library work
+INFO: [VRFC 10-311] analyzing module log_lut_rom
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/rtl/neuro_axi_lite_ctrl.v" into library work
+INFO: [VRFC 10-311] analyzing module neuro_axi_lite_ctrl
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/rtl/neuro_3d_core_rtl.v" into library work
+INFO: [VRFC 10-311] analyzing module neuro_3d_core_rtl
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/rtl/neuro_3d_rtl_top.v" into library work
+INFO: [VRFC 10-311] analyzing module neuro_3d_rtl_top
+INFO: [VRFC 10-2263] Analyzing Verilog file "D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/sim/tb_neuro_3d_rtl.v" into library work
+INFO: [VRFC 10-311] analyzing module tb_neuro_3d_rtl

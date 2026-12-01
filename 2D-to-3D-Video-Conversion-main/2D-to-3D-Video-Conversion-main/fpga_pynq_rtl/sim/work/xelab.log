@@ -1,0 +1,15 @@
+Vivado Simulator 2018.2
+Copyright 1986-1999, 2001-2018 Xilinx, Inc. All Rights Reserved.
+Running: C:/Xilinx/Vivado/2018.2/bin/unwrapped/win64.o/xelab.exe -debug typical tb_neuro_3d_rtl -s sim_snap 
+Multi-threading is on. Using 10 slave threads.
+Starting static elaboration
+Completed static elaboration
+Starting simulation data flow analysis
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling module work.neuro_axi_lite_ctrl
+Compiling module work.log_lut_rom
+Compiling module work.neuro_3d_core_rtl_default
+Compiling module work.neuro_3d_rtl_top
+Compiling module work.tb_neuro_3d_rtl
+Built simulation snapshot sim_snap
