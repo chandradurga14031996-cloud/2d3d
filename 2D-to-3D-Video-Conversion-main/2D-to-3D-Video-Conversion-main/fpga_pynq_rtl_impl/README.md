@@ -12,7 +12,8 @@ Clean implementation-only package targeting **PYNQ-Z2 (`xc7z020clg400-1`)** usin
 | `rtl/neuro_3d_rtl_top.v` | Top-level IP wrapper (`s_axi_ctrl`, `s_axis`, `m_axis`) |
 | `vivado/package_ip.tcl` | Vivado 2018.2 IP Packager script |
 | `vivado/build_overlay_2018_2.tcl` | Vivado 2018.2 build script (`neuro_3d.bit` + `neuro_3d.hwh`) |
-| `pynq_app/neuro_3d_pynq.py` | PYNQ-Z2 Python runtime application |
+| `pynq_app/neuro_3d_pynq.py` | PYNQ-Z2 Python driver (CLI & Jupyter-safe) |
+| `pynq_app/neuro_3d_pynq.ipynb` | PYNQ-Z2 Jupyter Notebook ready to upload and run |
 
 ## Build Bitstream (Vivado 2018.2)
 
@@ -27,10 +28,7 @@ Outputs:
 - `reports/utilization.rpt`
 - `reports/timing_summary.rpt`
 
-## Run on PYNQ-Z2
+## Run on PYNQ-Z2 (Jupyter Notebook)
 
-Copy `deploy/neuro_3d.bit`, `deploy/neuro_3d.hwh`, `pynq_app/neuro_3d_pynq.py`, and `videos/sample.mp4` to `/home/xilinx/neuro_3d/` on your PYNQ-Z2 board, then run:
-
-```bash
-sudo python3 neuro_3d_pynq.py --video sample.mp4 --out sample_3d.mp4
-```
+1. Upload `deploy/neuro_3d.bit`, `deploy/neuro_3d.hwh`, `pynq_app/neuro_3d_pynq.py`, `pynq_app/neuro_3d_pynq.ipynb`, and `videos/sample.mp4` into `/home/xilinx/jupyter_notebooks/neuro_3d/` on your PYNQ-Z2.
+2. Open `neuro_3d_pynq.ipynb` in PYNQ Jupyter (`http://pynq:9090`) and run all cells.

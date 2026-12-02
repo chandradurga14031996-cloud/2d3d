@@ -1,12 +1,16 @@
 """
-PYNQ-Z2 Runtime Application for Pure-RTL Neuromorphic 2D-to-3D Accelerator
+PYNQ-Z2 Real-Time Jupyter Runtime for Pure-RTL Neuromorphic 2D-to-3D Accelerator
 (Vivado 2018.2, No HLS).
 
-Deploy these files to the PYNQ-Z2 board (e.g. /home/xilinx/neuro_3d/):
+Streams frames in real time through the FPGA RTL via AXI DMA and displays
+live output directly in PYNQ Jupyter without saving any output video file.
+
+Deploy these files to the PYNQ-Z2 Jupyter folder:
   - deploy/neuro_3d.bit
   - deploy/neuro_3d.hwh
   - pynq_app/neuro_3d_pynq.py
-  - videos/sample.mp4
+  - pynq_app/neuro_3d_pynq.ipynb
+  - videos/sample.mp4 (or use source=0 for live USB camera)
 """
 
 import argparse
@@ -146,53 +150,129 @@ class Neuro3DRTL:
             self.out_buf.freebuffer()
 
 
-def main():
-    parser = argparse.ArgumentParser(description="PYNQ-Z2 Neuromorphic 2D-to-3D Runner")
-    parser.add_argument("--bitstream", default="neuro_3d.bit")
-    parser.add_argument("--video", default="sample.mp4")
-    parser.add_argument("--out", default="sample_3d.mp4")
-    parser.add_argument("--width", type=int, default=640)
-    parser.add_argument("--height", type=int, default=360)
-    parser.add_argument("--threshold", type=int, default=6)
-    parser.add_argument("--disparity", type=int, default=16)
-    parser.add_argument("--mode", choices=["anaglyph", "depth", "dvs"], default="anaglyph")
-    parser.add_argument("--fclk", type=float, default=None, help="Optional PL clock MHz (e.g. 50 or 100)")
-    args = parser.parse_args()
+def run_realtime(
+    bitstream="neuro_3d.bit",
+    source="sample.mp4",
+    width=640,
+    height=360,
+    threshold=6,
+    disparity=16,
+    mode="anaglyph",
+    fclk=None,
+    loop=True,
+    max_frames=None,
+    jpeg_quality=75,
+):
+    """
+    Real-time FPGA neuromorphic 2D-to-3D streaming inside PYNQ Jupyter.
+    Does NOT write any output video file to disk.
+    Press the Jupyter Interrupt (Stop) button to stop streaming.
+    """
+    from IPython.display import display, clear_output, Image as IPyImage
+    try:
+        import ipywidgets as widgets
+        has_widgets = True
+    except ImportError:
+        has_widgets = False
 
-    cap = cv2.VideoCapture(args.video)
+    cap = cv2.VideoCapture(source)
     if not cap.isOpened():
-        raise FileNotFoundError(f"Cannot open video: {args.video}")
+        raise FileNotFoundError(f"Cannot open video/camera source: {source}")
 
-    src_fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
-    drv = Neuro3DRTL(args.bitstream, fclk_mhz=args.fclk)
+    drv = Neuro3DRTL(bitstream, fclk_mhz=fclk)
     drv.configure(
-        width=args.width,
-        height=args.height,
-        dvs_threshold=args.threshold,
-        max_disparity=args.disparity,
-        mode=args.mode,
+        width=width,
+        height=height,
+        dvs_threshold=threshold,
+        max_disparity=disparity,
+        mode=mode,
     )
 
-    writer = cv2.VideoWriter(args.out, cv2.VideoWriter_fourcc(*"mp4v"), src_fps, (args.width, args.height))
+    if has_widgets:
+        img_widget = widgets.Image(format="jpeg", width=width, height=height)
+        info_widget = widgets.HTML(value="<b>Starting real-time FPGA stream...</b>")
+        display(widgets.VBox([info_widget, img_widget]))
+
     frames = 0
-    t0 = time.perf_counter()
+    t_start = time.perf_counter()
+    encode_params = [int(cv2.IMWRITE_JPEG_QUALITY), int(jpeg_quality)]
 
     try:
         while True:
             ret, frame = cap.read()
             if not ret:
+                if loop and isinstance(source, str):
+                    cap.set(cv2.CAP_PROP_POS_FRAMES, 0)
+                    continue
                 break
-            writer.write(drv.process_frame(frame))
+
+            t_f0 = time.perf_counter()
+            out_bgr = drv.process_frame(frame)
+            fpga_ms = (time.perf_counter() - t_f0) * 1000.0
             frames += 1
+
+            ok, jpg = cv2.imencode(".jpg", out_bgr, encode_params)
+            if ok:
+                jpg_bytes = jpg.tobytes()
+                elapsed = time.perf_counter() - t_start
+                fps = frames / elapsed if elapsed > 0 else 0.0
+
+                if has_widgets:
+                    img_widget.value = jpg_bytes
+                    if frames % 5 == 0 or frames == 1:
+                        st = drv.read_telemetry()
+                        info_widget.value = (
+                            f"<b>Real-Time FPGA RTL ({mode})</b> | "
+                            f"Frame: {frames} | {fps:.1f} FPS ({fpga_ms:.2f} ms/frame) | "
+                            f"Sparsity: {st['sparsity_pct']:.1f}% gated | "
+                            f"ON={st['on_spikes']} OFF={st['off_spikes']} SNN={st['snn_spikes']}"
+                        )
+                else:
+                    clear_output(wait=True)
+                    display(IPyImage(data=jpg_bytes))
+
+            if max_frames is not None and frames >= max_frames:
+                break
+    except KeyboardInterrupt:
+        print("Stopped by user.")
     finally:
-        dt = time.perf_counter() - t0
         stats = drv.read_telemetry()
         cap.release()
-        writer.release()
         drv.close()
 
-    print(f"Processed {frames} frames in {dt:.2f}s ({frames/dt:.2f} FPS)")
+    dt = time.perf_counter() - t_start
+    print(f"Real-time session ended: {frames} frames in {dt:.2f}s ({frames/dt if dt else 0:.2f} FPS)")
     print(f"Sparsity: {stats['sparsity_pct']:.2f}% gated | ON={stats['on_spikes']} OFF={stats['off_spikes']} SNN={stats['snn_spikes']} | BRAM writes={stats['bram_writes']}")
+    return stats
+
+
+def main():
+    parser = argparse.ArgumentParser(description="PYNQ-Z2 Real-Time Neuromorphic 2D-to-3D Runner")
+    parser.add_argument("--bitstream", default="neuro_3d.bit")
+    parser.add_argument("--source", default="sample.mp4", help="Video file path or camera index (e.g. 0)")
+    parser.add_argument("--width", type=int, default=640)
+    parser.add_argument("--height", type=int, default=360)
+    parser.add_argument("--threshold", type=int, default=6)
+    parser.add_argument("--disparity", type=int, default=16)
+    parser.add_argument("--mode", choices=["anaglyph", "depth", "dvs"], default="anaglyph")
+    parser.add_argument("--fclk", type=float, default=None)
+    parser.add_argument("--no-loop", action="store_true")
+    parser.add_argument("--max-frames", type=int, default=None)
+    args, _ = parser.parse_known_args()
+
+    src = int(args.source) if str(args.source).isdigit() else args.source
+    run_realtime(
+        bitstream=args.bitstream,
+        source=src,
+        width=args.width,
+        height=args.height,
+        threshold=args.threshold,
+        disparity=args.disparity,
+        mode=args.mode,
+        fclk=args.fclk,
+        loop=not args.no_loop,
+        max_frames=args.max_frames,
+    )
 
 
 if __name__ == "__main__":
