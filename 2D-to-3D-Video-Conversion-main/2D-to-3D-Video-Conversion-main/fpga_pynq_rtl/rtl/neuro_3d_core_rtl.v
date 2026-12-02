@@ -180,7 +180,7 @@ module neuro_3d_core_rtl #(
     end
 
     // -------------------------------------------------------------------------
-    // STAGE 0: Coordinates, Luminance, Log-LUT, BRAM Read Issue
+    // STAGE 0A: Coordinates, Luminance, Log-LUT, Cell Address Computation
     // -------------------------------------------------------------------------
     reg [15:0] x_cnt;
     reg [15:0] y_cnt;
@@ -203,25 +203,154 @@ module neuro_3d_core_rtl #(
     wire [15:0] g_term = ({8'd0, g_in} << 7) + ({8'd0, g_in} << 4) + ({8'd0, g_in} << 2) + ({8'd0, g_in} << 1);
     wire [15:0] b_term = ({8'd0, b_in} << 4) + ({8'd0, b_in} << 3) + ({8'd0, b_in} << 2) + {8'd0, b_in};
     wire [15:0] y_sum  = r_term + g_term + b_term;
-    wire [7:0]  gray_s0 = y_sum[15:8];
+    wire [7:0]  gray_s0a = y_sum[15:8];
 
-    wire [5:0] log_curr_s0;
+    wire [5:0] log_curr_s0a;
     log_lut_rom u_log_lut (
-        .addr (gray_s0),
-        .data (log_curr_s0)
+        .addr (gray_s0a),
+        .data (log_curr_s0a)
     );
 
     // Macro-cell coordinates
     wire [15:0] gx_raw = cur_x >> x_shift;
     wire [15:0] gy_raw = cur_y >> y_shift;
-    wire [8:0]  gx_s0  = (gx_raw >= GRID_W) ? (GRID_W - 1) : gx_raw[8:0];
-    wire [7:0]  gy_s0  = (gy_raw >= GRID_H) ? (GRID_H - 1) : gy_raw[7:0];
-    wire [15:0] cell_addr_s0 = ({gy_s0, 8'b0}) + ({2'b0, gy_s0, 6'b0}) + {7'b0, gx_s0};
-    wire        is_sample_s0 = ((cur_x[2:0] & x_mask) == 3'b000) && ((cur_y[2:0] & y_mask) == 3'b000);
+    wire [8:0]  gx_s0a  = (gx_raw >= GRID_W) ? (GRID_W - 1) : gx_raw[8:0];
+    wire [7:0]  gy_s0a  = (gy_raw >= GRID_H) ? (GRID_H - 1) : gy_raw[7:0];
+    wire [15:0] cell_addr_s0a = ({gy_s0a, 8'b0}) + ({2'b0, gy_s0a, 6'b0}) + {7'b0, gx_s0a};
+    wire        is_sample_s0a = ((cur_x[2:0] & x_mask) == 3'b000) && ((cur_y[2:0] & y_mask) == 3'b000);
 
-    wire [7:0]  persp_s0 = sof_in ? 8'd0 : (persp_q8[15:8] > 8'd255 ? 8'd255 : persp_q8[15:8]);
+    wire [7:0]  persp_s0a = sof_in ? 8'd0 : (persp_q8[15:8] > 8'd255 ? 8'd255 : persp_q8[15:8]);
 
-    // Stage 0 -> Stage 1 Registers
+    // Stage 0A -> Stage 0B Registers (isolates BRAM address from combinational logic)
+    reg        v0b;
+    reg [23:0] rgb_s0b;
+    reg [15:0] x_s0b;
+    reg [8:0]  gx_s0b;
+    reg [15:0] cell_addr_s0b;
+    reg        is_sample_s0b;
+    reg [5:0]  log_curr_s0b;
+    reg [7:0]  persp_s0b;
+    reg        sof_s0b, eof_s0b, tuser_s0b, tlast_s0b;
+    reg        seed_frame_s0b;
+
+    always @(posedge aclk) begin
+        if (!aresetn || cfg_soft_reset_pulse) begin
+            x_cnt             <= 16'd0;
+            y_cnt             <= 16'd0;
+            persp_q8          <= 16'd0;
+            stat_frame_count  <= 16'd0;
+            stat_frame_active <= 1'b0;
+            v0b               <= 1'b0;
+            rgb_s0b           <= 24'd0;
+            x_s0b             <= 16'd0;
+            gx_s0b            <= 9'd0;
+            cell_addr_s0b     <= 16'd0;
+            is_sample_s0b     <= 1'b0;
+            log_curr_s0b      <= 6'd0;
+            persp_s0b         <= 8'd0;
+            sof_s0b           <= 1'b0;
+            eof_s0b           <= 1'b0;
+            tuser_s0b         <= 1'b0;
+            tlast_s0b         <= 1'b0;
+            seed_frame_s0b    <= 1'b1;
+        end else if (pipe_advance) begin
+            v0b <= valid_in;
+            if (valid_in) begin
+                rgb_s0b        <= s_axis_tdata[23:0];
+                x_s0b          <= cur_x;
+                gx_s0b         <= gx_s0a;
+                cell_addr_s0b  <= cell_addr_s0a;
+                is_sample_s0b  <= is_sample_s0a;
+                log_curr_s0b   <= log_curr_s0a;
+                persp_s0b      <= persp_s0a;
+                sof_s0b        <= sof_in;
+                eof_s0b        <= is_eof_dma;
+                tuser_s0b      <= s_axis_tuser;
+                tlast_s0b      <= s_axis_tlast;
+                seed_frame_s0b <= (stat_frame_count == 16'd0);
+
+                if (sof_in) begin
+                    stat_frame_active <= 1'b1;
+                end
+
+                if (is_eof_dma) begin
+                    x_cnt             <= 16'd0;
+                    y_cnt             <= 16'd0;
+                    persp_q8          <= 16'd0;
+                    stat_frame_count  <= stat_frame_count + 16'd1;
+                    stat_frame_active <= 1'b0;
+                end else if (eol_event) begin
+                    x_cnt    <= 16'd0;
+                    y_cnt    <= cur_y + 16'd1;
+                    persp_q8 <= (sof_in ? 16'd0 : persp_q8) + persp_step_q8;
+                end else begin
+                    x_cnt    <= cur_x + 16'd1;
+                    y_cnt    <= cur_y;
+                    if (sof_in)
+                        persp_q8 <= 16'd0;
+                end
+            end
+        end
+    end
+
+    // -------------------------------------------------------------------------
+    // STAGE 0B -> STAGE 1A -> STAGE 1B: BRAM Read + Output Register (DOB_REG)
+    // -------------------------------------------------------------------------
+    reg        v1a;
+    reg [23:0] rgb_s1a;
+    reg [15:0] x_s1a;
+    reg [8:0]  gx_s1a;
+    reg [15:0] cell_addr_s1a;
+    reg        is_sample_s1a;
+    reg [5:0]  log_curr_s1a;
+    reg [7:0]  persp_s1a;
+    reg        sof_s1a, eof_s1a, tuser_s1a, tlast_s1a;
+    reg        seed_frame_s1a;
+    reg [15:0] state_rdata_s1a;
+    reg [4:0]  ts_above_s1a;
+
+    always @(posedge aclk) begin
+        if (!aresetn || cfg_soft_reset_pulse) begin
+            v1a            <= 1'b0;
+            rgb_s1a        <= 24'd0;
+            x_s1a          <= 16'd0;
+            gx_s1a         <= 9'd0;
+            cell_addr_s1a  <= 16'd0;
+            is_sample_s1a  <= 1'b0;
+            log_curr_s1a   <= 6'd0;
+            persp_s1a      <= 8'd0;
+            sof_s1a        <= 1'b0;
+            eof_s1a        <= 1'b0;
+            tuser_s1a      <= 1'b0;
+            tlast_s1a      <= 1'b0;
+            seed_frame_s1a <= 1'b1;
+        end else if (pipe_advance) begin
+            v1a <= v0b;
+            if (v0b) begin
+                rgb_s1a        <= rgb_s0b;
+                x_s1a          <= x_s0b;
+                gx_s1a         <= gx_s0b;
+                cell_addr_s1a  <= cell_addr_s0b;
+                is_sample_s1a  <= is_sample_s0b;
+                log_curr_s1a   <= log_curr_s0b;
+                persp_s1a      <= persp_s0b;
+                sof_s1a        <= sof_s0b;
+                eof_s1a        <= eof_s0b;
+                tuser_s1a      <= tuser_s0b;
+                tlast_s1a      <= tlast_s0b;
+                seed_frame_s1a <= seed_frame_s0b;
+            end
+        end
+    end
+
+    // Separate BRAM read block (no reset on data out -> enables RAMB36E1 DOB_REG)
+    always @(posedge aclk) begin
+        if (pipe_advance && v0b && (is_sample_s0b || !cfg_power_gate_en)) begin
+            state_rdata_s1a <= state_mem[cell_addr_s0b];
+            ts_above_s1a    <= ts_row_buf[gx_s0b];
+        end
+    end
+
     reg        v1;
     reg [23:0] rgb_s1;
     reg [15:0] x_s1;
@@ -237,70 +366,42 @@ module neuro_3d_core_rtl #(
 
     always @(posedge aclk) begin
         if (!aresetn || cfg_soft_reset_pulse) begin
-            x_cnt            <= 16'd0;
-            y_cnt            <= 16'd0;
-            persp_q8         <= 16'd0;
-            stat_frame_count <= 16'd0;
-            stat_frame_active <= 1'b0;
-            v1               <= 1'b0;
-            rgb_s1           <= 24'd0;
-            x_s1             <= 16'd0;
-            gx_s1            <= 9'd0;
-            cell_addr_s1     <= 16'd0;
-            is_sample_s1     <= 1'b0;
-            log_curr_s1      <= 6'd0;
-            persp_s1         <= 8'd0;
-            sof_s1           <= 1'b0;
-            eof_s1           <= 1'b0;
-            tuser_s1         <= 1'b0;
-            tlast_s1         <= 1'b0;
-            seed_frame_s1    <= 1'b1;
-            state_rdata_s1   <= 16'd0;
-            ts_above_s1      <= 5'd0;
+            v1             <= 1'b0;
+            rgb_s1         <= 24'd0;
+            x_s1           <= 16'd0;
+            gx_s1          <= 9'd0;
+            cell_addr_s1   <= 16'd0;
+            is_sample_s1   <= 1'b0;
+            log_curr_s1    <= 6'd0;
+            persp_s1       <= 8'd0;
+            sof_s1         <= 1'b0;
+            eof_s1         <= 1'b0;
+            tuser_s1       <= 1'b0;
+            tlast_s1       <= 1'b0;
+            seed_frame_s1  <= 1'b1;
         end else if (pipe_advance) begin
-            v1 <= valid_in;
-            if (valid_in) begin
-                rgb_s1        <= s_axis_tdata[23:0];
-                x_s1          <= cur_x;
-                gx_s1         <= gx_s0;
-                cell_addr_s1  <= cell_addr_s0;
-                is_sample_s1  <= is_sample_s0;
-                log_curr_s1   <= log_curr_s0;
-                persp_s1      <= persp_s0;
-                sof_s1        <= sof_in;
-                eof_s1        <= is_eof_dma;
-                tuser_s1      <= s_axis_tuser;
-                tlast_s1      <= s_axis_tlast;
-                seed_frame_s1 <= (stat_frame_count == 16'd0);
-
-                // BRAM & LUTRAM synchronous reads (gated by is_sample_s0)
-                if (is_sample_s0 || !cfg_power_gate_en) begin
-                    state_rdata_s1 <= state_mem[cell_addr_s0];
-                    ts_above_s1    <= ts_row_buf[gx_s0];
-                end
-
-                // Update frame & pixel counters
-                if (sof_in) begin
-                    stat_frame_active <= 1'b1;
-                end
-
-                if (is_eof_dma) begin
-                    x_cnt            <= 16'd0;
-                    y_cnt            <= 16'd0;
-                    persp_q8         <= 16'd0;
-                    stat_frame_count <= stat_frame_count + 16'd1;
-                    stat_frame_active <= 1'b0;
-                end else if (eol_event) begin
-                    x_cnt    <= 16'd0;
-                    y_cnt    <= cur_y + 16'd1;
-                    persp_q8 <= (sof_in ? 16'd0 : persp_q8) + persp_step_q8;
-                end else begin
-                    x_cnt    <= cur_x + 16'd1;
-                    y_cnt    <= cur_y;
-                    if (sof_in)
-                        persp_q8 <= 16'd0;
-                end
+            v1 <= v1a;
+            if (v1a) begin
+                rgb_s1        <= rgb_s1a;
+                x_s1          <= x_s1a;
+                gx_s1         <= gx_s1a;
+                cell_addr_s1  <= cell_addr_s1a;
+                is_sample_s1  <= is_sample_s1a;
+                log_curr_s1   <= log_curr_s1a;
+                persp_s1      <= persp_s1a;
+                sof_s1        <= sof_s1a;
+                eof_s1        <= eof_s1a;
+                tuser_s1      <= tuser_s1a;
+                tlast_s1      <= tlast_s1a;
+                seed_frame_s1 <= seed_frame_s1a;
             end
+        end
+    end
+
+    always @(posedge aclk) begin
+        if (pipe_advance && v1a && (is_sample_s1a || !cfg_power_gate_en)) begin
+            state_rdata_s1 <= state_rdata_s1a;
+            ts_above_s1    <= ts_above_s1a;
         end
     end
 
@@ -751,11 +852,11 @@ module neuro_3d_core_rtl #(
             stat_gated_cycles <= 32'd0;
             stat_bram_writes  <= 32'd0;
         end else begin
-            if (v1 && pipe_advance) begin
+            if (v2 && pipe_advance) begin
                 stat_total_pixels <= stat_total_pixels + 32'd1;
-                if (on_spike_s1)  stat_on_spikes  <= stat_on_spikes + 32'd1;
-                if (off_spike_s1) stat_off_spikes <= stat_off_spikes + 32'd1;
-                if (!snn_gate_s1) stat_gated_cycles <= stat_gated_cycles + 32'd1;
+                if (on_spike_s2)  stat_on_spikes  <= stat_on_spikes + 32'd1;
+                if (off_spike_s2) stat_off_spikes <= stat_off_spikes + 32'd1;
+                if (!snn_gate_s2) stat_gated_cycles <= stat_gated_cycles + 32'd1;
             end
             if (v2b && pipe_advance && snn_spike_s2b) begin
                 stat_snn_spikes <= stat_snn_spikes + 32'd1;

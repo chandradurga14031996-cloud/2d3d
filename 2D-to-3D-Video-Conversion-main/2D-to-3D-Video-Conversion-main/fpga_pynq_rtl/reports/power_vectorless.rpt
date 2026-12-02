@@ -1,7 +1,7 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
-| Date             : Tue Dec  1 16:03:38 2026
+| Date             : Wed Dec  2 08:14:10 2026
 | Host             : DESKTOP-GJ9O7CJ running 64-bit major release  (build 9200)
 | Command          : report_power -file D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/reports/power_vectorless.rpt
 | Design           : neuro_3d_dma_bd_wrapper
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 1.472        |
+| Total On-Chip Power (W)  | 1.429        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 1.333        |
-| Device Static (W)        | 0.139        |
+| Dynamic (W)              | 1.291        |
+| Device Static (W)        | 0.138        |
 | Effective TJA (C/W)      | 11.5         |
-| Max Ambient (C)          | 68.0         |
-| Junction Temperature (C) | 42.0         |
+| Max Ambient (C)          | 68.5         |
+| Junction Temperature (C) | 41.5         |
 | Confidence Level         | Medium       |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -53,19 +53,19 @@ Table of Contents
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
 | Clocks                   |     0.025 |        3 |       --- |             --- |
-| Slice Logic              |     0.005 |    14701 |       --- |             --- |
-|   LUT as Logic           |     0.004 |     4815 |     53200 |            9.05 |
-|   CARRY4                 |    <0.001 |      218 |     13300 |            1.64 |
+| Slice Logic              |     0.004 |    15041 |       --- |             --- |
+|   LUT as Logic           |     0.003 |     4752 |     53200 |            8.93 |
+|   CARRY4                 |    <0.001 |      215 |     13300 |            1.62 |
 |   LUT as Distributed RAM |    <0.001 |      490 |     17400 |            2.82 |
-|   Register               |    <0.001 |     6852 |    106400 |            6.44 |
-|   LUT as Shift Register  |    <0.001 |      197 |     17400 |            1.13 |
-|   Others                 |     0.000 |      554 |       --- |             --- |
-|   F7/F8 Muxes            |     0.000 |       95 |     53200 |            0.18 |
-| Signals                  |     0.006 |    10532 |       --- |             --- |
-| Block RAM                |     0.041 |     34.5 |       140 |           24.64 |
+|   Register               |    <0.001 |     7242 |    106400 |            6.81 |
+|   LUT as Shift Register  |    <0.001 |      198 |     17400 |            1.14 |
+|   Others                 |     0.000 |      560 |       --- |             --- |
+|   F7/F8 Muxes            |     0.000 |      102 |     53200 |            0.19 |
+| Signals                  |     0.005 |    10734 |       --- |             --- |
+| Block RAM                |    <0.001 |     34.5 |       140 |           24.64 |
 | PS7                      |     1.256 |        1 |       --- |             --- |
-| Static Power             |     0.139 |          |           |                 |
-| Total                    |     1.472 |          |           |                 |
+| Static Power             |     0.138 |          |           |                 |
+| Total                    |     1.429 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -75,7 +75,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) |
 +-----------+-------------+-----------+-------------+------------+
-| Vccint    |       1.000 |     0.088 |       0.073 |      0.015 |
+| Vccint    |       1.000 |     0.049 |       0.035 |      0.014 |
 | Vccaux    |       1.800 |     0.014 |       0.000 |      0.014 |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |
@@ -84,11 +84,11 @@ Table of Contents
 | Vcco135   |       1.350 |     0.000 |       0.000 |      0.000 |
 | Vcco12    |       1.200 |     0.000 |       0.000 |      0.000 |
 | Vccaux_io |       1.800 |     0.000 |       0.000 |      0.000 |
-| Vccbram   |       1.000 |     0.006 |       0.004 |      0.003 |
+| Vccbram   |       1.000 |     0.003 |       0.000 |      0.003 |
 | MGTAVcc   |       1.000 |     0.000 |       0.000 |      0.000 |
 | MGTAVtt   |       1.200 |     0.000 |       0.000 |      0.000 |
 | MGTVccaux |       1.800 |     0.000 |       0.000 |      0.000 |
-| Vccpint   |       1.000 |     0.675 |       0.647 |      0.028 |
+| Vccpint   |       1.000 |     0.674 |       0.647 |      0.027 |
 | Vccpaux   |       1.800 |     0.036 |       0.026 |      0.010 |
 | Vccpll    |       1.800 |     0.017 |       0.014 |      0.003 |
 | Vcco_ddr  |       1.500 |     0.354 |       0.352 |      0.002 |
@@ -151,8 +151,8 @@ Table of Contents
 +---------------------------------------------------------------------------------------------------+-----------+
 | Name                                                                                              | Power (W) |
 +---------------------------------------------------------------------------------------------------+-----------+
-| neuro_3d_dma_bd_wrapper                                                                           |     1.333 |
-|   neuro_3d_dma_bd_i                                                                               |     1.333 |
+| neuro_3d_dma_bd_wrapper                                                                           |     1.291 |
+|   neuro_3d_dma_bd_i                                                                               |     1.291 |
 |     axi_dma_0                                                                                     |     0.008 |
 |       U0                                                                                          |     0.008 |
 |         INCLUDE_MM2S_SOF_EOF_GENERATOR.I_MM2S_DMA_MNGR                                            |    <0.001 |
@@ -693,10 +693,10 @@ Table of Contents
 |           w_switchboard                                                                           |    <0.001 |
 |             inst                                                                                  |    <0.001 |
 |               gen_mi[0].inst_opipe_payld                                                          |    <0.001 |
-|     neuro_3d_ip_0                                                                                 |     0.047 |
-|       inst                                                                                        |     0.047 |
+|     neuro_3d_ip_0                                                                                 |     0.007 |
+|       inst                                                                                        |     0.007 |
 |         u_axi_ctrl                                                                                |    <0.001 |
-|         u_neuro_core                                                                              |     0.047 |
+|         u_neuro_core                                                                              |     0.006 |
 |           row_depth_buf_reg_0_255_0_0                                                             |    <0.001 |
 |           row_depth_buf_reg_0_255_1_1                                                             |    <0.001 |
 |           row_depth_buf_reg_0_255_2_2                                                             |    <0.001 |
@@ -728,9 +728,9 @@ Table of Contents
 |           ts_row_buf_reg_64_127_0_2                                                               |    <0.001 |
 |           ts_row_buf_reg_64_127_3_3                                                               |    <0.001 |
 |           ts_row_buf_reg_64_127_4_4                                                               |    <0.001 |
-|     ps7_0                                                                                         |     1.257 |
-|       inst                                                                                        |     1.257 |
-|     ps7_0_axi_periph                                                                              |     0.005 |
+|     ps7_0                                                                                         |     1.258 |
+|       inst                                                                                        |     1.258 |
+|     ps7_0_axi_periph                                                                              |     0.004 |
 |       s00_couplers                                                                                |     0.004 |
 |         auto_pc                                                                                   |     0.004 |
 |           inst                                                                                    |     0.004 |

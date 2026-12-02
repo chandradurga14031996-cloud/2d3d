@@ -1,7 +1,7 @@
 Copyright 1986-2018 Xilinx, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2018.2 (win64) Build 2258646 Thu Jun 14 20:03:12 MDT 2018
-| Date         : Tue Dec  1 16:03:34 2026
+| Date         : Wed Dec  2 08:14:07 2026
 | Host         : DESKTOP-GJ9O7CJ running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/reports/timing_summary.rpt
 | Design       : neuro_3d_dma_bd_wrapper
@@ -126,10 +126,10 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-     -2.846     -587.184                    479                25682        0.003        0.000                      0                25682        3.750        0.000                       0                  8097  
+      0.456        0.000                      0                26731        0.027        0.000                      0                26731        3.750        0.000                       0                  8487  
 
 
-Timing constraints are not met.
+All user specified timing constraints are met.
 
 
 ------------------------------------------------------------------------------------------------
@@ -149,7 +149,7 @@ clk_fpga_0  {0.000 5.000}      10.000          100.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk_fpga_0         -2.846     -587.184                    479                25682        0.003        0.000                      0                25682        3.750        0.000                       0                  8097  
+clk_fpga_0          0.456        0.000                      0                26731        0.027        0.000                      0                26731        3.750        0.000                       0                  8487  
 
 
 ------------------------------------------------------------------------------------------------
@@ -180,27 +180,27 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  clk_fpga_0
   To Clock:  clk_fpga_0
 
-Setup :          479  Failing Endpoints,  Worst Slack       -2.846ns,  Total Violation     -587.184ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.003ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.456ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.027ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        3.750ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (VIOLATED) :        -2.846ns  (required time - arrival time)
-  Source:                 neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_gate_s2_reg/C
+Slack (MET) :             0.456ns  (required time - arrival time)
+  Source:                 neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_spike_s3_reg/C
                             (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_1_3/DIADI[0]
-                            (rising edge-triggered cell RAMB36E1 clocked by clk_fpga_0  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_s4_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             clk_fpga_0
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (clk_fpga_0 rise@10.000ns - clk_fpga_0 rise@0.000ns)
-  Data Path Delay:        12.589ns  (logic 2.068ns (16.427%)  route 10.521ns (83.573%))
-  Logic Levels:           13  (LUT3=1 LUT5=2 LUT6=10)
-  Clock Path Skew:        0.139ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    2.931ns = ( 12.931 - 10.000 ) 
-    Source Clock Delay      (SCD):    2.921ns
+  Data Path Delay:        9.304ns  (logic 3.955ns (42.506%)  route 5.349ns (57.494%))
+  Logic Levels:           13  (CARRY4=4 LUT4=3 LUT5=1 LUT6=5)
+  Clock Path Skew:        -0.163ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.650ns = ( 12.650 - 10.000 ) 
+    Source Clock Delay      (SCD):    2.942ns
     Clock Pessimism Removal (CPR):    0.129ns
   Clock Uncertainty:      0.154ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
@@ -215,38 +215,42 @@ Slack (VIOLATED) :        -2.846ns  (required time - arrival time)
     PS7_X0Y0             PS7                          0.000     0.000 r  neuro_3d_dma_bd_i/ps7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           1.193     1.193    neuro_3d_dma_bd_i/ps7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101     1.294 r  neuro_3d_dma_bd_i/ps7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=8098, routed)        1.627     2.921    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/aclk
-    SLICE_X51Y80         FDRE                                         r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_gate_s2_reg/C
+                         net (fo=8488, routed)        1.648     2.942    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/aclk
+    SLICE_X40Y25         FDRE                                         r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_spike_s3_reg/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X51Y80         FDRE (Prop_fdre_C_Q)         0.456     3.377 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_gate_s2_reg/Q
-                         net (fo=59, routed)          0.954     4.331    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_gate_s2
-    SLICE_X51Y79         LUT3 (Prop_lut3_I1_O)        0.124     4.455 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_6_i_5/O
-                         net (fo=6, routed)           0.877     5.332    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/ts_prev_iso[1]
-    SLICE_X50Y80         LUT6 (Prop_lut6_I4_O)        0.124     5.456 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_6_i_4/O
-                         net (fo=10, routed)          0.870     6.326    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/ts_shift_amt__21[1]
-    SLICE_X52Y81         LUT6 (Prop_lut6_I1_O)        0.124     6.450 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_7_i_3/O
-                         net (fo=3, routed)           1.010     7.460    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_7_i_3_n_0
-    SLICE_X51Y81         LUT6 (Prop_lut6_I2_O)        0.124     7.584 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_8_i_1/O
-                         net (fo=22, routed)          0.754     8.338    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/ts_next_s2[3]
-    SLICE_X52Y79         LUT6 (Prop_lut6_I5_O)        0.124     8.462 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/grad_ts_s3[4]_i_21/O
-                         net (fo=1, routed)           0.312     8.774    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/grad_ts_s3[4]_i_21_n_0
-    SLICE_X50Y80         LUT6 (Prop_lut6_I4_O)        0.124     8.898 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/grad_ts_s3[4]_i_18/O
-                         net (fo=3, routed)           0.504     9.402    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/grad_ts_s3[4]_i_18_n_0
-    SLICE_X50Y82         LUT6 (Prop_lut6_I3_O)        0.124     9.526 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/grad_ts_s3[4]_i_11/O
-                         net (fo=3, routed)           0.588    10.114    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/grad_ts_s3[4]_i_11_n_0
-    SLICE_X47Y82         LUT6 (Prop_lut6_I0_O)        0.124    10.238 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/grad_ts_s3[4]_i_4/O
-                         net (fo=6, routed)           0.635    10.873    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/grad_ts_s3[4]_i_4_n_0
-    SLICE_X49Y82         LUT5 (Prop_lut5_I3_O)        0.124    10.997 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_2_i_5/O
-                         net (fo=4, routed)           0.897    11.894    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/p_0_in1_in__31[2]
-    SLICE_X46Y83         LUT6 (Prop_lut6_I0_O)        0.124    12.018 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_0_i_63/O
-                         net (fo=5, routed)           0.720    12.738    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_0_i_63_n_0
-    SLICE_X46Y83         LUT6 (Prop_lut6_I4_O)        0.124    12.862 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_0_i_68/O
-                         net (fo=1, routed)           0.466    13.328    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_0_i_68_n_0
-    SLICE_X46Y83         LUT6 (Prop_lut6_I0_O)        0.124    13.452 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_0_i_33/O
-                         net (fo=12, routed)          1.287    14.739    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_spike_s2
-    SLICE_X51Y100        LUT5 (Prop_lut5_I3_O)        0.124    14.863 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_3_i_1/O
-                         net (fo=2, routed)           0.647    15.510    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/v_next_s2[3]
-    RAMB36_X3Y21         RAMB36E1                                     r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_1_3/DIADI[0]
+    SLICE_X40Y25         FDRE (Prop_fdre_C_Q)         0.456     3.398 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_spike_s3_reg/Q
+                         net (fo=15, routed)          0.938     4.336    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/snn_spike_s3_reg_n_0
+    SLICE_X45Y27         LUT4 (Prop_lut4_I1_O)        0.150     4.486 f  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/fused_calc_s3__2_carry_i_9/O
+                         net (fo=2, routed)           0.641     5.127    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/fused_calc_s3__2_carry_i_9_n_0
+    SLICE_X44Y27         LUT6 (Prop_lut6_I0_O)        0.326     5.453 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/fused_calc_s3__2_carry__0_i_2/O
+                         net (fo=2, routed)           0.419     5.872    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/fused_calc_s3__2_carry__0_i_2_n_0
+    SLICE_X43Y27         LUT4 (Prop_lut4_I0_O)        0.124     5.996 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/fused_calc_s3__2_carry__0_i_5/O
+                         net (fo=1, routed)           0.000     5.996    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/fused_calc_s3__2_carry__0_i_5_n_0
+    SLICE_X43Y27         CARRY4 (Prop_carry4_S[0]_O[2])
+                                                      0.547     6.543 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/fused_calc_s3__2_carry__0/O[2]
+                         net (fo=6, routed)           0.315     6.858    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/fused_clamped_s3[6]
+    SLICE_X45Y27         LUT4 (Prop_lut4_I3_O)        0.302     7.160 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/depth_s4[6]_i_1/O
+                         net (fo=13, routed)          0.633     7.794    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/p_0_in[3]
+    SLICE_X46Y28         LUT6 (Prop_lut6_I0_O)        0.124     7.918 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__0_carry_i_1/O
+                         net (fo=1, routed)           0.330     8.247    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__0_carry_i_1_n_0
+    SLICE_X47Y28         CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.385     8.632 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__0_carry/CO[3]
+                         net (fo=1, routed)           0.000     8.632    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__0_carry_n_0
+    SLICE_X47Y29         CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334     8.966 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__0_carry__0/O[1]
+                         net (fo=2, routed)           0.456     9.422    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__0_carry__0_n_6
+    SLICE_X49Y29         LUT5 (Prop_lut5_I0_O)        0.303     9.725 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__19_carry__0_i_3/O
+                         net (fo=2, routed)           0.437    10.162    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__19_carry__0_i_3_n_0
+    SLICE_X48Y29         LUT6 (Prop_lut6_I0_O)        0.124    10.286 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__19_carry__0_i_6/O
+                         net (fo=1, routed)           0.000    10.286    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__19_carry__0_i_6_n_0
+    SLICE_X48Y29         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.532    10.818 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_prod_s3__19_carry__0/CO[3]
+                         net (fo=4, routed)           0.672    11.491    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_base_s3[4]
+    SLICE_X50Y29         LUT6 (Prop_lut6_I4_O)        0.124    11.615 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_s4[2]_i_2/O
+                         net (fo=2, routed)           0.508    12.122    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_s4
+    SLICE_X50Y29         LUT6 (Prop_lut6_I5_O)        0.124    12.246 r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_s4[1]_i_1/O
+                         net (fo=1, routed)           0.000    12.246    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_s4[1]_i_1_n_0
+    SLICE_X50Y29         FDRE                                         r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_s4_reg[1]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_fpga_0 rise edge)
@@ -254,17 +258,16 @@ Slack (VIOLATED) :        -2.846ns  (required time - arrival time)
     PS7_X0Y0             PS7                          0.000    10.000 r  neuro_3d_dma_bd_i/ps7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           1.088    11.088    neuro_3d_dma_bd_i/ps7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    11.179 r  neuro_3d_dma_bd_i/ps7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=8098, routed)        1.752    12.931    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/aclk
-    RAMB36_X3Y21         RAMB36E1                                     r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_1_3/CLKARDCLK
-                         clock pessimism              0.129    13.060    
-                         clock uncertainty           -0.154    12.905    
-    RAMB36_X3Y21         RAMB36E1 (Setup_ramb36e1_CLKARDCLK_DIADI[0])
-                                                     -0.241    12.664    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_1_3
+                         net (fo=8488, routed)        1.471    12.651    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/aclk
+    SLICE_X50Y29         FDRE                                         r  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_s4_reg[1]/C
+                         clock pessimism              0.129    12.779    
+                         clock uncertainty           -0.154    12.625    
+    SLICE_X50Y29         FDRE (Setup_fdre_C_D)        0.077    12.702    neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/disp_s4_reg[1]
   -------------------------------------------------------------------
-                         required time                         12.664    
-                         arrival time                         -15.510    
+                         required time                         12.702    
+                         arrival time                         -12.246    
   -------------------------------------------------------------------
-                         slack                                 -2.846    
+                         slack                                  0.456    
 
 
 
@@ -272,20 +275,20 @@ Slack (VIOLATED) :        -2.846ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.003ns  (arrival time - required time)
-  Source:                 neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_ADDR_CNTL/sig_next_addr_reg_reg[31]/C
+Slack (MET) :             0.027ns  (arrival time - required time)
+  Source:                 neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/ENABLE_AXIS_SKID.I_S2MM_STRM_SKID_BUF/sig_data_reg_out_reg[21]/C
                             (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@5.000ns period=10.000ns})
-  Destination:            neuro_3d_dma_bd_i/axi_smc/inst/s00_entry_pipeline/s00_mmu/inst/ar_sreg/skid_buffer_reg[1092]/D
+  Destination:            neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_REALIGNER.I_S2MM_REALIGNER/GEN_INCLUDE_SCATTER.I_S2MM_SCATTER/I_MSSAI_SKID_BUF/sig_data_skid_reg_reg[21]/D
                             (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             clk_fpga_0
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk_fpga_0 rise@0.000ns - clk_fpga_0 rise@0.000ns)
-  Data Path Delay:        0.298ns  (logic 0.148ns (49.693%)  route 0.150ns (50.307%))
+  Data Path Delay:        0.361ns  (logic 0.141ns (39.057%)  route 0.220ns (60.943%))
   Logic Levels:           0  
-  Clock Path Skew:        0.282ns (DCD - SCD - CPR)
-    Destination Clock Delay (DCD):    1.225ns
-    Source Clock Delay      (SCD):    0.913ns
-    Clock Pessimism Removal (CPR):    0.030ns
+  Clock Path Skew:        0.259ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.187ns
+    Source Clock Delay      (SCD):    0.893ns
+    Clock Pessimism Removal (CPR):    0.035ns
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
@@ -294,12 +297,12 @@ Slack (MET) :             0.003ns  (arrival time - required time)
     PS7_X0Y0             PS7                          0.000     0.000 r  neuro_3d_dma_bd_i/ps7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           0.310     0.310    neuro_3d_dma_bd_i/ps7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026     0.336 r  neuro_3d_dma_bd_i/ps7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=8098, routed)        0.577     0.913    neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_ADDR_CNTL/m_axi_mm2s_aclk
-    SLICE_X30Y50         FDRE                                         r  neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_ADDR_CNTL/sig_next_addr_reg_reg[31]/C
+                         net (fo=8488, routed)        0.557     0.893    neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/ENABLE_AXIS_SKID.I_S2MM_STRM_SKID_BUF/m_axi_s2mm_aclk
+    SLICE_X48Y35         FDRE                                         r  neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/ENABLE_AXIS_SKID.I_S2MM_STRM_SKID_BUF/sig_data_reg_out_reg[21]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X30Y50         FDRE (Prop_fdre_C_Q)         0.148     1.061 r  neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_ADDR_CNTL/sig_next_addr_reg_reg[31]/Q
-                         net (fo=2, routed)           0.150     1.210    neuro_3d_dma_bd_i/axi_smc/inst/s00_entry_pipeline/s00_mmu/inst/ar_sreg/D[33]
-    SLICE_X31Y49         FDRE                                         r  neuro_3d_dma_bd_i/axi_smc/inst/s00_entry_pipeline/s00_mmu/inst/ar_sreg/skid_buffer_reg[1092]/D
+    SLICE_X48Y35         FDRE (Prop_fdre_C_Q)         0.141     1.034 r  neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/ENABLE_AXIS_SKID.I_S2MM_STRM_SKID_BUF/sig_data_reg_out_reg[21]/Q
+                         net (fo=2, routed)           0.220     1.254    neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_REALIGNER.I_S2MM_REALIGNER/GEN_INCLUDE_SCATTER.I_S2MM_SCATTER/I_MSSAI_SKID_BUF/sig_data_reg_out_reg[31]_0[21]
+    SLICE_X51Y37         FDRE                                         r  neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_REALIGNER.I_S2MM_REALIGNER/GEN_INCLUDE_SCATTER.I_S2MM_SCATTER/I_MSSAI_SKID_BUF/sig_data_skid_reg_reg[21]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_fpga_0 rise edge)
@@ -307,15 +310,15 @@ Slack (MET) :             0.003ns  (arrival time - required time)
     PS7_X0Y0             PS7                          0.000     0.000 r  neuro_3d_dma_bd_i/ps7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           0.337     0.337    neuro_3d_dma_bd_i/ps7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029     0.366 r  neuro_3d_dma_bd_i/ps7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=8098, routed)        0.859     1.225    neuro_3d_dma_bd_i/axi_smc/inst/s00_entry_pipeline/s00_mmu/inst/ar_sreg/aclk
-    SLICE_X31Y49         FDRE                                         r  neuro_3d_dma_bd_i/axi_smc/inst/s00_entry_pipeline/s00_mmu/inst/ar_sreg/skid_buffer_reg[1092]/C
-                         clock pessimism             -0.030     1.195    
-    SLICE_X31Y49         FDRE (Hold_fdre_C_D)         0.013     1.208    neuro_3d_dma_bd_i/axi_smc/inst/s00_entry_pipeline/s00_mmu/inst/ar_sreg/skid_buffer_reg[1092]
+                         net (fo=8488, routed)        0.821     1.187    neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_REALIGNER.I_S2MM_REALIGNER/GEN_INCLUDE_SCATTER.I_S2MM_SCATTER/I_MSSAI_SKID_BUF/m_axi_s2mm_aclk
+    SLICE_X51Y37         FDRE                                         r  neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_REALIGNER.I_S2MM_REALIGNER/GEN_INCLUDE_SCATTER.I_S2MM_SCATTER/I_MSSAI_SKID_BUF/sig_data_skid_reg_reg[21]/C
+                         clock pessimism             -0.035     1.152    
+    SLICE_X51Y37         FDRE (Hold_fdre_C_D)         0.075     1.227    neuro_3d_dma_bd_i/axi_dma_0/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_INCLUDE_REALIGNER.I_S2MM_REALIGNER/GEN_INCLUDE_SCATTER.I_S2MM_SCATTER/I_MSSAI_SKID_BUF/sig_data_skid_reg_reg[21]
   -------------------------------------------------------------------
-                         required time                         -1.208    
-                         arrival time                           1.210    
+                         required time                         -1.227    
+                         arrival time                           1.254    
   -------------------------------------------------------------------
-                         slack                                  0.003    
+                         slack                                  0.027    
 
 
 
@@ -329,9 +332,9 @@ Period(ns):         10.000
 Sources:            { neuro_3d_dma_bd_i/ps7_0/inst/PS7_i/FCLKCLK[0] }
 
 Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
-Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637      RAMB36_X2Y12  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_10/CLKARDCLK
-Low Pulse Width   Fast    RAMD64E/CLK         n/a            1.250         5.000       3.750      SLICE_X38Y78  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/ts_row_buf_reg_128_191_0_2/RAMA/CLK
-High Pulse Width  Slow    RAMS32/CLK          n/a            1.250         5.000       3.750      SLICE_X14Y38  neuro_3d_dma_bd_i/axi_smc/inst/m00_nodes/m00_r_node/inst/inst_mi_handler/gen_normal_area.inst_fifo_node_payld/gen_xpm_memory_fifo.inst_fifo/gen_mem_rep[0].inst_xpm_memory/xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_31_60_65/RAMD_D1/CLK
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            3.363         10.000      6.637      RAMB36_X2Y0   neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/state_mem_reg_0_1/CLKARDCLK
+Low Pulse Width   Fast    RAMD64E/CLK         n/a            1.250         5.000       3.750      SLICE_X30Y20  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/ts_row_buf_reg_128_191_0_2/RAMA/CLK
+High Pulse Width  Slow    RAMD64E/CLK         n/a            1.250         5.000       3.750      SLICE_X34Y19  neuro_3d_dma_bd_i/neuro_3d_ip_0/inst/u_neuro_core/ts_row_buf_reg_0_63_0_2/RAMA/CLK
 
 
 

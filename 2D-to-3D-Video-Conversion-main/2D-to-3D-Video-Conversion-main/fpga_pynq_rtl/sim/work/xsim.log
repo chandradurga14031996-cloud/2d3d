@@ -2,8 +2,8 @@
 # xsim v2018.2 (64-bit)
 # SW Build 2258646 on Thu Jun 14 20:03:12 MDT 2018
 # IP Build 2256618 on Thu Jun 14 22:10:49 MDT 2018
-# Start of session at: Tue Dec  1 16:05:11 2026
-# Process ID: 25816
+# Start of session at: Wed Dec  2 07:56:01 2026
+# Process ID: 27840
 # Current directory: D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/sim/work
 # Command line: xsim.exe -mode tcl -source {xsim.dir/sim_snap/xsim_script.tcl}
 # Log file: D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/sim/work/xsim.log
@@ -27,4 +27,4 @@ run -all
 
 $finish called at time : 133195 ns : File "D:/phd/coursework/deeplear/dlpythonantigravity/fromgit/2d3d/2D-to-3D-Video-Conversion-main/2D-to-3D-Video-Conversion-main/fpga_pynq_rtl/sim/tb_neuro_3d_rtl.v" Line 314
 exit
-INFO: [Common 17-206] Exiting xsim at Tue Dec  1 16:05:14 2026...
+INFO: [Common 17-206] Exiting xsim at Wed Dec  2 07:56:05 2026...
